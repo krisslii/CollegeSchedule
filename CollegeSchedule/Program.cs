@@ -2,6 +2,8 @@ using CollegeSchedule.Data;
 using CollegeSchedule.Middlewares;
 using CollegeSchedule.Services;
 using Microsoft.EntityFrameworkCore;
+using CollegeSchedule.Models;
+using CollegeSchedule.DTO;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,5 +38,38 @@ app.UseMiddleware<ExceptionMiddleware>();
 app.UseAuthorization();
 app.UseRouting();
 app.MapControllers();
+
+// 🌱 SEED DATA: Добавление тестовых данных
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    // Создаём таблицы если нет
+    context.Database.EnsureCreated();
+
+    // Проверяем есть ли данные
+    if (!context.StudentGroups.Any())
+    {
+        Console.WriteLine("⚠️ База данных пуста. Добавляем тестовые данные...");
+
+        // Создаём специальность (если нужна)
+        // var specialty = new Specialty { Name = "Информатика" };
+        // context.Specialties.Add(specialty);
+        // context.SaveChanges();
+
+        // Создаём группу
+        var group = new StudentGroup
+        {
+            GroupName = "ИС-12",
+            Course = 1,
+            SpecialtyId = 1 // Или создайте специальность сначала
+        };
+        context.StudentGroups.Add(group);
+        context.SaveChanges();
+
+        Console.WriteLine($"✅ Группа создана с ID: {group.GroupId}");
+        Console.WriteLine("📝 Теперь добавьте расписание через Swagger или напрямую в БД!");
+    }
+}
 
 app.Run();

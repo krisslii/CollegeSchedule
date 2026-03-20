@@ -27,6 +27,25 @@ namespace CollegeSchedule.Services
             return BuildScheduleDto(startDate, endDate, schedules);
         }
 
+        public async Task<List<GroupDto>> GetAllGroupsAsync()
+        {
+            var groups = await _db.StudentGroups
+                .Include(g => g.Specialty)
+                .Select(g => new GroupDto
+                {
+                    GroupId = g.GroupId,
+                    GroupName = g.GroupName,
+                    Course = g.Course,
+                    SpecialtyId = g.SpecialtyId,
+                    SpecialtyName = g.Specialty != null ? g.Specialty.Name : null
+                })
+                .OrderBy(g => g.Course)
+                .ThenBy(g => g.GroupName)
+                .ToListAsync();
+
+            return groups;
+        }
+
         private static void ValidateDates(DateTime start, DateTime end)
         {
             if (start > end)

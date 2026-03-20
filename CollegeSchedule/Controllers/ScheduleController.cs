@@ -5,24 +5,45 @@ using Microsoft.AspNetCore.Mvc;
 namespace CollegeSchedule.Controllers
 {
     [ApiController]
-    [Route("api/schedule")]
+    [Route("api/[controller]")]
     public class ScheduleController : ControllerBase
     {
-        private readonly IScheduleService _service;
+        private readonly IScheduleService _scheduleService;
 
-        public ScheduleController(IScheduleService service)
+        public ScheduleController(IScheduleService scheduleService)
         {
-            _service = service;
+            _scheduleService = scheduleService;
         }
 
         [HttpGet("group/{groupName}")]
-        public async Task<ActionResult<List<ScheduleByDateDto>>> GetSchedule(
+        public async Task<ActionResult<List<ScheduleByDateDto>>> GetScheduleByGroup(
             string groupName,
             [FromQuery] DateTime start,
             [FromQuery] DateTime end)
         {
-            var result = await _service.GetScheduleForGroup(groupName, start, end);
-            return Ok(result);
+            try
+            {
+                var schedule = await _scheduleService.GetScheduleForGroup(groupName, start, end);
+                return Ok(schedule);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("groups")]
+        public async Task<ActionResult<List<GroupDto>>> GetAllGroups()
+        {
+            try
+            {
+                var groups = await _scheduleService.GetAllGroupsAsync();
+                return Ok(groups);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
     }
 }
